@@ -1,0 +1,35 @@
+Copy everything below this line and paste it into a new chat with Claude.
+--------------------------------------------------------------------------
+
+Please update my WhatsApp Organizer data using my WhatsApp connector.
+
+1. Go through my recent WhatsApp chats (about the last 2 months) and my channels.
+
+2. Put every chat into one of these groups:
+   Rides & Transport, Jobs & Recruiting, Accommodation, Community, Family,
+   Friends & Contacts, Work, Services, Personal, Alerts & Promos, Unsaved / unknown.
+
+3. For any chat where I owe a reply, should follow up, have a job lead,
+   or might be looking at a scam, write a short "what to do" note.
+
+4. Read the recent messages in my job groups and job channels and list every job post:
+   the job, place, pay, shift, what they need, who to contact, and the link if there is one.
+   Skip ads that sell delivery accounts or assignment help.
+   Mark offers that sound too good to be true with "Verify before applying".
+
+5. Make two files for me to download:
+
+   chats.json, in this shape:
+   {"rows": [{"chat": "", "type": "Group or Direct or Channel", "category": "",
+              "phone": "", "unread": 0, "last_activity": "2026-12-01T20:00:00Z",
+              "last_message": "", "note": "", "action": ""}],
+    "meta": [{"label": "Snapshot", "value": "today's date and time"}]}
+
+   jobs.json, in this shape:
+   {"rows": [{"role": "", "location": "", "pay": "", "shift": "",
+              "requirements": "", "contact": "", "link": "",
+              "group": "where you found it", "source_type": "Group or Channel or Status",
+              "posted": "2026-12-01T20:00:00Z"}],
+    "meta": [{"label": "Snapshot", "value": "today's date and time"}]}
+
+Then tell me in a few lines what's new.

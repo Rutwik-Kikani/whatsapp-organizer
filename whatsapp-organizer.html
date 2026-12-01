@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp Organizer</title>
+<style>
+  :root { --bg:#faf9f5; --panel:#ffffff; --fg:#1f1e1d; --muted:#6b6a66; --line:#e5e3dc; --accent:#c96442; --warn:#b45309; --radius:10px; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1f1e1d; --panel:#2a2927; --fg:#f2f0ea; --muted:#a8a59c; --line:#3a3936; --accent:#e08a69; --warn:#f0a35a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width:1200px; margin:0 auto; padding:24px 16px 48px; display:flex; flex-direction:column; gap:20px; }
+  h1 { font:400 30px/1.2 Georgia, serif; margin:0; }
+  h2 { font-size:17px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 12px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px; min-width:0; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  .btn { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; }
+  .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .note { font-size:13px; color:var(--muted); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:12px; }
+  .tile .lbl { font-size:13px; color:var(--muted); }
+  .tile .num { font:400 30px/1.2 Georgia, serif; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px,1fr)); gap:20px; }
+  .tbl-wrap { overflow-y:auto; max-height:460px; }
+  table { border-collapse:collapse; width:100%; table-layout:fixed; }
+  th { text-align:left; font-weight:600; color:var(--muted); font-size:12px; padding:6px 8px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--panel); }
+  td { padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .muted { color:var(--muted); }
+  .warn { color:var(--warn); }
+  .small { display:block; font-size:12px; color:var(--muted); margin-top:2px; }
+  .small.warn { color:var(--warn); }
+  .pill { display:inline-block; font-size:12px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center; }
+  select, input[type=search] { font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
+  input[type=search] { flex:1; min-width:180px; max-width:320px; }
+  .cat-row { display:grid; grid-template-columns: minmax(110px, 30%) 1fr; gap:10px; align-items:center; margin:6px 0; font-size:13px; }
+  .cat-row .track { display:flex; align-items:center; gap:8px; }
+  .cat-row .fill { height:16px; border-radius:4px; background:var(--accent); min-width:2px; }
+  .banner { border:1px dashed var(--accent); border-radius:var(--radius); padding:10px 14px; font-size:14px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div>
+      <h1>WhatsApp Organizer</h1>
+      <p class="note" id="snapshot">Showing sample data.</p>
+    </div>
+    <div class="bar" style="gap:8px">
+      <label class="btn primary" for="files">Load my data</label>
+      <input id="files" type="file" accept=".json,application/json" multiple hidden>
+      <button class="btn" id="reset" type="button">Show sample data</button>
+    </div>
+  </header>
+
+  <div class="banner" id="help">Ask Claude to make your <b>chats.json</b> and <b>jobs.json</b> files (see README.txt), then press <b>Load my data</b> and pick both files.</div>
+
+  <section class="card">
+    <div class="tiles">
+      <div class="tile"><div class="lbl">Need your attention</div><div class="num" id="k-actions">—</div></div>
+      <div class="tile"><div class="lbl">Unread in direct chats</div><div class="num" id="k-direct">—</div></div>
+      <div class="tile"><div class="lbl">Unread overall</div><div class="num" id="k-unread">—</div></div>
+      <div class="tile"><div class="lbl">Job posts</div><div class="num" id="k-jobs">—</div></div>
+      <div class="tile"><div class="lbl">Chats sorted</div><div class="num" id="k-chats">—</div></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Needs your attention</h2>
+      <p class="sub">Replies owed, follow-ups, leads and possible scams.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th style="width:30%">Chat</th><th>What to do</th><th style="width:24%">Last activity</th></tr></thead>
+        <tbody id="actions"></tbody>
+      </table></div>
+    </section>
+    <section class="card">
+      <h2>Your chats at a glance</h2>
+      <p class="sub">Chats per category, with unread messages.</p>
+      <div id="cats"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Job board</h2>
+    <p class="sub">Job posts found in your groups, channels and status updates. Check any offer before sharing documents.</p>
+    <div class="controls">
+      <select id="j-src" aria-label="Source"><option value="">All sources</option><option value="Group">Groups</option><option value="Channel">Channels</option><option value="Status">Status updates</option></select>
+      <select id="j-loc" aria-label="Location"></select>
+      <span class="note" id="j-count"></span>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="width:36%">Role &amp; requirements</th><th style="width:18%">Location</th><th style="width:20%">Pay &amp; shift</th><th style="width:14%">Contact</th><th style="width:12%">Posted</th></tr></thead>
+      <tbody id="jobs"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>Chat directory</h2>
+    <p class="sub">Every chat, sorted into a category.</p>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search chats…" aria-label="Search chats">
+      <select id="d-cat" aria-label="Category"></select>
+      <select id="d-type" aria-label="Type"><option value="">All chats</option><option value="Group">Groups</option><option value="Direct">Direct</option><option value="Channel">Channels</option></select>
+      <span class="note" id="d-count"></span>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th style="width:24%">Chat</th><th style="width:17%">Category</th><th style="width:9%">Type</th><th style="width:8%">Unread</th><th style="width:15%">Last activity</th><th>Last message / note</th></tr></thead>
+      <tbody id="dir"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<script>
+// ---- Sample data (replaced when you load your own files) ----
+const SAMPLE_CHATS = [
+  {chat:"City Rides Group",type:"Group",category:"Rides & Transport",unread:412,last_activity:"2026-12-01T21:40:00Z",last_message:"Need a local ride at 6 pm"},
+  {chat:"Local Jobs & Rooms",type:"Group",category:"Jobs & Recruiting",unread:96,last_activity:"2026-12-01T20:55:00Z",last_message:"Hiring general labour, $18/hr"},
+  {chat:"Students Community",type:"Group",category:"Community",unread:58,last_activity:"2026-12-01T19:30:00Z",last_message:"Anyone going to the job fair?"},
+  {chat:"Family Group",type:"Group",category:"Family",unread:12,last_activity:"2026-12-01T16:05:00Z",last_message:"Happy birthday!"},
+  {chat:"Stock Tips VIP 88",type:"Group",category:"Alerts & Promos",unread:0,last_activity:"2026-11-28T14:00:00Z",last_message:"Buy now, 200% returns guaranteed",action:"Possible scam: consider leaving the group"},
+  {chat:"Alex (friend)",type:"Direct",category:"Friends & Contacts",unread:2,last_activity:"2026-12-01T20:10:00Z",last_message:"Can you send me your resume?",action:"Reply: asked for your resume"},
+  {chat:"Sam – Driving Instructor",type:"Direct",category:"Services",unread:0,last_activity:"2026-11-30T15:00:00Z",last_message:"Weekend lessons are $45",action:"Follow up: book a weekend lesson"},
+  {chat:"+1 555-010-0003",type:"Direct",category:"Jobs & Recruiting",unread:1,last_activity:"2026-12-01T17:20:00Z",last_message:"Heard you're hiring for night security",action:"Reply: candidate lead"},
+  {chat:"Job Updates (channel)",type:"Channel",category:"Jobs & Recruiting",unread:8,last_activity:"2026-12-01T15:17:00Z",last_message:"Company X is hiring freshers"}
+];
+const SAMPLE_JOBS = [
+  {role:"General Labour",location:"Sample City A",pay:"$18/hr",shift:"Afternoon, full-time",requirements:"Own car; warehouse experience",contact:"555-010-1001",group:"Local Jobs & Rooms",source_type:"Group",posted:"2026-12-01T20:55:00Z"},
+  {role:"Forklift Operator",location:"Sample City A",pay:"$20/hr",shift:"Mon–Fri",requirements:"2 yrs forklift experience",contact:"555-010-1002",group:"Local Jobs & Rooms",source_type:"Group",posted:"2026-12-01T18:30:00Z"},
+  {role:"Lab Technician",location:"Sample City C",pay:"$20/hr",shift:"Rotational",requirements:"Own transportation",contact:"Agency website",group:"Sample Staffing Agency",source_type:"Status",posted:"2026-12-01T13:00:00Z"},
+  {role:"Software Intern – Company X",location:"Sample City D",pay:"Not disclosed",shift:"Internship",requirements:"Python, Git",contact:"Apply online",link:"https://example.com/jobs/intern",group:"Job Updates (channel)",source_type:"Channel",posted:"2026-12-01T15:17:00Z"}
+];
+
+// ---- State ----
+let chats = SAMPLE_CHATS, jobs = SAMPLE_JOBS, snapshot = "Showing sample data.";
+try {
+  const saved = JSON.parse(localStorage.getItem('wo-data') || 'null');
+  if (saved && Array.isArray(saved.chats)) { chats = saved.chats; jobs = saved.jobs || []; snapshot = saved.snapshot || 'Showing your data.'; }
+} catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n || 0).toLocaleString();
+const fmtDate = (s) => { if (!s) return '—'; const d = new Date(s); if (isNaN(d)) return '—';
+  return d.toLocaleDateString(undefined, {month:'short', day:'numeric'}) + ', ' + d.toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'}); };
+const cell = (text, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = text ?? '—'; return td; };
+const two = (main, sub, subCls) => { const td = document.createElement('td'); const a = document.createElement('span'); a.textContent = main ?? '—'; td.append(a);
+  if (sub) { const b = document.createElement('span'); b.className = 'small' + (subCls ? ' ' + subCls : ''); b.textContent = sub; td.append(b); } return td; };
+const msgRow = (tb, n, text) => { const tr = document.createElement('tr'); const td = cell(text, 'muted'); td.colSpan = n; tr.append(td); tb.append(tr); };
+const fillSelect = (sel, label, values) => { const cur = sel.value; sel.replaceChildren(new Option(label, ''), ...values.map((v) => new Option(v, v))); sel.value = values.includes(cur) ? cur : ''; };
+
+function render() {
+  $('snapshot').textContent = snapshot;
+  $('help').hidden = chats !== SAMPLE_CHATS;
+  const unread = chats.reduce((s, r) => s + (Number(r.unread) || 0), 0);
+  $('k-unread').textContent = fmt(unread);
+  $('k-direct').textContent = fmt(chats.filter((r) => r.type === 'Direct').reduce((s, r) => s + (Number(r.unread) || 0), 0));
+  $('k-actions').textContent = fmt(chats.filter((r) => r.action).length);
+  $('k-jobs').textContent = fmt(jobs.length);
+  $('k-chats').textContent = fmt(chats.length);
+
+  // Needs attention
+  const at = $('actions'); at.replaceChildren();
+  const acts = chats.filter((r) => r.action).sort((a, b) => String(b.last_activity || '').localeCompare(String(a.last_activity || '')));
+  if (!acts.length) msgRow(at, 3, 'Nothing needs your attention.');
+  for (const r of acts) { const tr = document.createElement('tr');
+    tr.append(two(r.chat, r.category), cell(r.action, /scam|phishing|verify|don't|leav/i.test(r.action) ? 'warn' : ''), cell(fmtDate(r.last_activity), 'muted')); at.append(tr); }
+
+  // Categories
+  const m = new Map();
+  for (const r of chats) { const e = m.get(r.category) || {category: r.category, chats: 0, unread: 0}; e.chats++; e.unread += Number(r.unread) || 0; m.set(r.category, e); }
+  const cats = [...m.values()].sort((a, b) => b.chats - a.chats);
+  const max = Math.max(1, ...cats.map((c) => c.chats));
+  const cw = $('cats'); cw.replaceChildren();
+  for (const c of cats) { const row = document.createElement('div'); row.className = 'cat-row';
+    const name = document.createElement('div'); name.textContent = c.category;
+    const track = document.createElement('div'); track.className = 'track';
+    const fill = document.createElement('div'); fill.className = 'fill'; fill.style.width = (c.chats / max * 70) + '%';
+    const val = document.createElement('span'); val.className = 'muted'; val.textContent = c.chats + (c.unread ? ' · ' + fmt(c.unread) + ' unread' : '');
+    track.append(fill, val); row.append(name, track); cw.append(row); }
+
+  // Jobs
+  fillSelect($('j-loc'), 'All locations', [...new Set(jobs.map((j) => j.location).filter(Boolean))].sort());
+  const src = $('j-src').value, loc = $('j-loc').value;
+  const js = jobs.filter((j) => (!src || j.source_type === src) && (!loc || j.location === loc)).sort((a, b) => String(b.posted).localeCompare(String(a.posted)));
+  $('j-count').textContent = js.length + ' of ' + jobs.length + ' posts';
+  const jt = $('jobs'); jt.replaceChildren();
+  if (!js.length) msgRow(jt, 5, 'No job posts yet.');
+  for (const j of js) { const tr = document.createElement('tr');
+    let contact = cell(j.contact);
+    if (j.link && /^https?:\/\//.test(j.link)) { contact = document.createElement('td'); const a = document.createElement('a'); a.href = j.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Apply link ↗'; contact.append(a); }
+    tr.append(two(j.role, j.requirements, /verify/i.test(j.requirements || '') ? 'warn' : ''),
+      two(j.location, (j.source_type ? j.source_type + ': ' : '') + (j.group || '')),
+      two(j.pay, j.shift && j.shift !== '—' ? j.shift : ''), contact, cell(fmtDate(j.posted), 'muted'));
+    jt.append(tr); }
+
+  // Directory
+  fillSelect($('d-cat'), 'All categories', [...new Set(chats.map((c) => c.category))].sort());
+  const q = $('q').value.trim().toLowerCase(), cat = $('d-cat').value, type = $('d-type').value;
+  const ds = chats.filter((r) => (!cat || r.category === cat) && (!type || r.type === type) &&
+    (!q || [r.chat, r.phone, r.last_message, r.note].some((v) => v && String(v).toLowerCase().includes(q))))
+    .sort((a, b) => String(b.last_activity || '').localeCompare(String(a.last_activity || '')));
+  $('d-count').textContent = ds.length + ' of ' + chats.length + ' chats';
+  const dt = $('dir'); dt.replaceChildren();
+  if (!ds.length) msgRow(dt, 6, 'No chats match.');
+  for (const r of ds) { const tr = document.createElement('tr');
+    const pill = document.createElement('td'); const p = document.createElement('span'); p.className = 'pill'; p.textContent = r.category; pill.append(p);
+    tr.append(cell(r.chat), pill, cell(r.type), cell(r.unread ? fmt(r.unread) : '', 'n'), cell(fmtDate(r.last_activity), 'muted'),
+      cell([r.note, r.last_message].filter(Boolean).join(' — '), 'muted'));
+    dt.append(tr); }
+}
+
+// ---- Loading your own files ----
+const rowsOf = (data) => Array.isArray(data) ? data : (data && Array.isArray(data.rows) ? data.rows : null);
+$('files').addEventListener('change', async (ev) => {
+  let newChats = null, newJobs = null, snap = null;
+  for (const f of ev.target.files) {
+    try {
+      const data = JSON.parse(await f.text());
+      const rows = rowsOf(data); if (!rows) continue;
+      const isJobs = /job/i.test(f.name) || (rows[0] && 'role' in rows[0]);
+      if (isJobs) newJobs = rows; else newChats = rows;
+      const s = data.meta && data.meta.find && data.meta.find((m) => m.label === 'Snapshot'); if (s) snap = s.value;
+    } catch (e) { alert('Could not read ' + f.name + '. Make sure it is the file Claude made.'); }
+  }
+  if (newChats) chats = newChats;
+  if (newJobs) jobs = newJobs;
+  if (newChats || newJobs) {
+    snapshot = 'Your data' + (snap ? ' (' + snap + ')' : '') + '. Loaded ' + new Date().toLocaleString() + '.';
+    try { localStorage.setItem('wo-data', JSON.stringify({chats, jobs, snapshot})); } catch (e) {}
+  }
+  ev.target.value = '';
+  render();
+});
+$('reset').addEventListener('click', () => {
+  chats = SAMPLE_CHATS; jobs = SAMPLE_JOBS; snapshot = 'Showing sample data.';
+  try { localStorage.removeItem('wo-data'); } catch (e) {}
+  render();
+});
+for (const id of ['j-src', 'j-loc', 'd-cat', 'd-type']) $(id).addEventListener('change', render);
+$('q').addEventListener('input', render);
+render();
+</script>
+</body>
+</html>

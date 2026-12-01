@@ -1,0 +1,108 @@
+{
+ "rows": [
+  {
+   "role": "General Labour",
+   "location": "Sample City A",
+   "region": "Canada",
+   "pay": "$18/hr",
+   "pay_per_hour": 18,
+   "shift": "Afternoon, full-time",
+   "requirements": "Own car; warehouse experience",
+   "contact": "555-010-1001",
+   "link": null,
+   "group": "Local Jobs & Rooms",
+   "source_type": "Group",
+   "posted": "2026-12-01T20:55:00Z"
+  },
+  {
+   "role": "Forklift Operator",
+   "location": "Sample City A",
+   "region": "Canada",
+   "pay": "$20/hr",
+   "pay_per_hour": 20,
+   "shift": "Mon–Fri",
+   "requirements": "2 yrs forklift experience",
+   "contact": "555-010-1002",
+   "link": null,
+   "group": "Local Jobs & Rooms",
+   "source_type": "Group",
+   "posted": "2026-12-01T18:30:00Z"
+  },
+  {
+   "role": "Civil Engineer (x2)",
+   "location": "Sample City B",
+   "region": "Canada",
+   "pay": "Not stated",
+   "pay_per_hour": null,
+   "shift": "Full-time",
+   "requirements": "Intermediate level",
+   "contact": "DM the poster in the group",
+   "link": null,
+   "group": "Engineering Job Help",
+   "source_type": "Group",
+   "posted": "2026-12-01T18:10:00Z"
+  },
+  {
+   "role": "Lab Technician",
+   "location": "Sample City C",
+   "region": "Canada",
+   "pay": "$20/hr",
+   "pay_per_hour": 20,
+   "shift": "Rotational",
+   "requirements": "Own transportation",
+   "contact": "Send resume via the agency website",
+   "link": null,
+   "group": "Sample Staffing Agency",
+   "source_type": "Status",
+   "posted": "2026-12-01T13:00:00Z"
+  },
+  {
+   "role": "G Driver – deliveries",
+   "location": "Sample City B",
+   "region": "Canada",
+   "pay": "$19/hr",
+   "pay_per_hour": 19,
+   "shift": "Full-time",
+   "requirements": "Age 23+; delivery experience",
+   "contact": "555-010-1003",
+   "link": null,
+   "group": "Sample Staffing Agency",
+   "source_type": "Status",
+   "posted": "2026-12-01T20:15:00Z"
+  },
+  {
+   "role": "Software Intern – Company X",
+   "location": "Sample City D",
+   "region": "Other",
+   "pay": "Not disclosed",
+   "pay_per_hour": null,
+   "shift": "Internship",
+   "requirements": "Python, Git",
+   "contact": "Apply online",
+   "link": "https://example.com/jobs/intern",
+   "group": "Job Updates (channel)",
+   "source_type": "Channel",
+   "posted": "2026-12-01T15:17:00Z"
+  },
+  {
+   "role": "Warehouse Associate",
+   "location": "Sample City A",
+   "region": "Canada",
+   "pay": "'$300 daily' (as advertised)",
+   "pay_per_hour": null,
+   "shift": "—",
+   "requirements": "Verify before applying: unusual pay claims",
+   "contact": "555-010-1004",
+   "link": null,
+   "group": "City Rides Group",
+   "source_type": "Group",
+   "posted": "2026-12-01T13:20:00Z"
+  }
+ ],
+ "meta": [
+  {
+   "label": "Snapshot",
+   "value": "Sample data – replace with your own"
+  }
+ ]
+}
