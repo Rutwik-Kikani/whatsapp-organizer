@@ -1,39 +1,40 @@
-WHATSAPP ORGANIZER - FREE VERSION
-=================================
+WHATSAPP ORGANIZER - STANDARD VERSION (paid Claude plans)
+========================================================
 
 What it is
 ----------
-One page that sorts out your WhatsApp for you:
+A dashboard inside Claude that sorts out your WhatsApp for you:
   - which chats need a reply from you
   - which chats are rides, jobs, family, friends and so on
-  - a job board of every job post found in your groups and channels
+  - a job board of every job post found in your groups, channels
+    and your contacts' status updates
+  - a live list of your unread chats, fresh every time you open it
   - a search box to find any chat quickly
 
-It works with a free Claude account. Your chats stay with you:
-the page runs on your own computer and nothing is uploaded anywhere.
+You keep it up to date by typing one command to Claude:
+  /whatsapp-organizer-refresh
+
+This branch also includes everything from the free version
+(the page you can open in your browser), in case you need it.
 
 
 What you need
 -------------
-  1. A free Claude account (claude.ai).
+  1. A paid Claude plan: Pro, Max or Ultra.
   2. A WhatsApp connector added to Claude. We use Pluggzy (pluggzy.com),
-     which links your WhatsApp to Claude. Free Claude accounts can add one
-     connector like this.
-  3. A web browser (Chrome, Edge, Safari or Firefox).
+     which links your WhatsApp to Claude.
+  3. Only for reading status updates: the Claude desktop app on your
+     Windows or Mac computer, and WhatsApp Desktop installed and signed in.
 
 
-Set up (about 10 minutes, one time)
------------------------------------
+PART 1 - Basic set up (about 10 minutes, one time)
+--------------------------------------------------
 Step 1 - Download this project
-  On this GitHub page, click the green "Code" button, then "Download ZIP".
-  Open the ZIP file and drag the "whatsapp-organizer" folder to your
-  Desktop or Documents folder.
+  On this GitHub page, make sure the branch button at the top says
+  "standard". Click the green "Code" button, then "Download ZIP".
+  Open the ZIP and drag the folder to your Desktop or Documents.
 
-Step 2 - Open the page
-  In that folder, double-click "whatsapp-organizer.html".
-  It opens in your browser and shows SAMPLE data, so you can see how it looks.
-
-Step 3 - Connect WhatsApp to Claude
+Step 2 - Connect WhatsApp to Claude
   a. Make a Pluggzy account at pluggzy.com and link your WhatsApp,
      following their steps (you scan a code with your phone, like
      WhatsApp Web).
@@ -41,38 +42,68 @@ Step 3 - Connect WhatsApp to Claude
      connector. Sign in when it asks.
 
 
-Fill it with your own chats (do this whenever you want fresh data)
-------------------------------------------------------------------
-  1. Open the file "prompts/refresh-prompt.txt" from the folder.
-  2. Copy all of it and paste it into a new chat on claude.ai.
-  3. Claude reads your chats and gives you two files:
-     chats.json and jobs.json. Download both.
-  4. Go back to the Organizer page in your browser and click
-     "Load my data". Pick BOTH files (hold Ctrl, or Cmd on a Mac,
-     to select two files).
-  5. Done. The page remembers your data in this browser until you load
-     new files or click "Show sample data".
+PART 2 - Extra set up for paid plans
+------------------------------------
+Step 3 - Add the refresh skill to Claude
+  a. In the folder you downloaded, find "whatsapp-organizer-refresh.zip".
+     Don't unzip it.
+  b. In Claude, open Settings, then Capabilities (or Skills).
+  c. Click "Upload skill" and pick "whatsapp-organizer-refresh.zip".
+  d. Make sure the skill is switched on.
 
-Tip: keep the two files in the same folder as the page, so they are easy
-to find next time.
+Step 4 - Create your dashboard
+  a. Start a new chat in Claude.
+  b. Type:  /whatsapp-organizer-refresh   and press Enter.
+  c. Claude reads your chats and channels, then asks whether to read your
+     contacts' status updates too. For the first time, "No" is fine.
+  d. Claude builds your dashboard and opens it. You'll also find it later
+     in the Artifacts section of Claude, named "WhatsApp Organizer".
+
+Step 5 (optional) - Let Claude read status updates
+  Status updates are the 24-hour posts in WhatsApp's "Updates" tab.
+  Job agents often post jobs there.
+  a. Install the Claude desktop app from claude.com/download and sign in.
+  b. In the Claude desktop app, open Settings and turn on
+     "Computer use".
+  c. Make sure WhatsApp Desktop is installed and signed in on the same
+     computer.
+  d. Next time you run /whatsapp-organizer-refresh, answer "Yes" when
+     Claude asks about status updates.
+  e. Claude asks your permission to use WhatsApp. Click Allow. On
+     Windows it also asks for "Msedgewebview2". Allow that too, as
+     WhatsApp needs it to show its window.
+  f. Leave your computer alone while Claude works (a few minutes).
+     If the WhatsApp window looks blank, wait. Claude retries by itself.
+
+
+Everyday use
+------------
+  - Open the dashboard any time: Claude, then Artifacts, then
+    "WhatsApp Organizer". The "Unread right now" list is always live.
+  - To refresh everything else, type  /whatsapp-organizer-refresh  in any
+    Claude chat.
+  - If Claude says the changes are in a draft, press "Publish" at the top
+    of the dashboard.
 
 
 Good to know
 ------------
-  - The page does not update by itself. Repeat "Fill it with your own chats"
-    whenever you want new data.
-  - Your two files hold your chat names, phone numbers and message snippets.
-    Don't share them, and don't upload them to GitHub.
-  - Claude can't read WhatsApp status updates in the free version. The paid
-    version (the "standard" branch of this project) can.
-  - Always check a job offer before sending anyone your documents or money.
+  - Your dashboard shows your chat names, phone numbers and message
+    snippets. Only share it with people you trust.
+  - When Claude reads status updates, those contacts will see that you
+    viewed their status. Claude deletes its screenshots when it's done.
+  - Status posts disappear after 24 hours, so act quickly on those jobs.
+  - Claude marks offers that look like scams. Always check a job offer
+    before sending anyone your documents or money.
+  - Pluggzy is a separate service run by another company. Read their
+    terms before linking your WhatsApp.
 
 
-Want more?
-----------
-The "standard" branch of this project is for paid Claude plans
-(Pro, Max or Ultra). It adds:
-  - a dashboard that lives inside Claude and refreshes with one command
-  - a live list of your unread chats
-  - job posts from your contacts' WhatsApp status updates
-To get it, switch to the "standard" branch at the top of this GitHub page.
+If something goes wrong
+-----------------------
+  - "Connect WhatsApp" shows on the dashboard: add or reconnect the
+    Pluggzy connector in Claude's Settings, then Connectors.
+  - The command doesn't work: check the skill is uploaded and switched on
+    (Settings, then Capabilities).
+  - Claude can't use your computer: make sure you're in the Claude desktop
+    app and that "Computer use" is on in its Settings.

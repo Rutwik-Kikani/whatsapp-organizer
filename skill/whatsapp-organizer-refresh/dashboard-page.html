@@ -1,0 +1,536 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.wo { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.wo h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.wo h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.wo .sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); }
+.wo .lede { margin: var(--cds-gap-sm) 0 0; max-width: 72ch; }
+.wo .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.wo .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--cds-gap-lg); }
+.wo .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--cds-gap-md); }
+.wo .tile .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.wo .tile .num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 1.9rem; font-variant-numeric: tabular-nums; line-height: 1.2; min-height: 1.2em; display: block; }
+.wo .tile .hint { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); min-height: 1.2em; }
+.wo .split { margin-top: var(--cds-gap-md); }
+.wo .split-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--cds-chart-grid); }
+.wo .split-bar span { display: block; height: 100%; }
+.wo .split-legend { display: flex; gap: var(--cds-gap-lg); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+.wo .split-legend b { color: var(--color-fg); font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.wo .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.wo .tbl-wrap { overflow-x: auto; max-height: 460px; overflow-y: auto; }
+.wo table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); }
+.wo th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); position: sticky; top: 0; background: var(--color-panel); }
+.wo td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.wo td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.wo .muted { color: var(--color-fg-muted); }
+.wo .pill { display: inline-block; font-size: var(--cds-font-size-caption); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); white-space: nowrap; }
+.wo .warn { color: var(--color-warn); }
+.wo .controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-md); align-items: center; }
+.wo .search { font: inherit; padding: 6px 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background-color: var(--color-bg); color: var(--color-fg); min-width: 180px; flex: 1; max-width: 320px; }
+.wo .count { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.wo .chart { position: relative; min-height: 320px; }
+.wo .chart.short { min-height: 200px; }
+.wo .chart svg text { font-size: var(--cds-font-size-caption); fill: var(--cds-text-secondary); }
+.wo .chart svg text.lab { fill: var(--color-fg); }
+.wo .chart svg text.on-fill { fill: var(--color-bg); }
+.wo .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 10px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.wo .jobs-top { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md) var(--cds-gap-xl); align-items: flex-start; justify-content: space-between; margin-bottom: var(--cds-gap-sm); }
+.wo .pay-mini { flex: 0 1 360px; min-width: 220px; }
+.wo .pay-cap { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: 2px; }
+.wo .chart.mini { min-height: 90px; }
+.wo .jobs-wrap { overflow-x: hidden; overflow-y: auto; max-height: 460px; }
+.wo .jobs-tbl { table-layout: fixed; }
+.wo .jobs-tbl td { overflow-wrap: anywhere; }
+.wo .jobs-tbl th:nth-child(1) { width: 36%; }
+.wo .jobs-tbl th:nth-child(2) { width: 15%; }
+.wo .jobs-tbl th:nth-child(3) { width: 21%; }
+.wo .jobs-tbl th:nth-child(4) { width: 14%; }
+.wo .jobs-tbl th:nth-child(5) { width: 14%; }
+.wo .jobs-tbl .req { display: block; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 2px; }
+.wo .jobs-tbl .req.warn { color: var(--color-warn); }
+.wo .tm-legend { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+</style>
+
+<div class="wo">
+  <header id="top">
+    <h1>WhatsApp Organizer</h1>
+    <p class="lede" data-read lang="en"><b data-draw="t-topcat" data-source="by_category" data-field="category" data-row="0">—</b> holds <b data-draw="t-topshare" data-source="mix" data-field="top_share" data-row="0">—</b> of your <b data-draw="t-unread" data-source="summary" data-field="unread" data-row="0">—</b> unread messages, almost all of it group chatter. Only <b data-draw="t-actions" data-source="summary" data-field="actions" data-row="0">—</b> chats actually need you.</p>
+  </header>
+
+  <section id="kpis" class="card">
+    <div class="tiles">
+      <div class="tile" id="kpi-actions"><div class="lbl">Need your attention</div><span class="num dash-skeleton" data-draw="k-actions" data-source="summary" data-field="actions" data-row="0"></span><div class="hint">replies, leads, scams</div></div>
+      <div class="tile" id="kpi-direct"><div class="lbl">Unread in direct chats</div><span class="num dash-skeleton" data-draw="k-direct" data-source="mix" data-field="direct_unread" data-row="0"></span><div class="hint">people, not groups</div></div>
+      <div class="tile" id="kpi-unread"><div class="lbl">Unread overall</div><span class="num dash-skeleton" data-draw="k-unread" data-source="summary" data-field="unread" data-row="0"></span><div class="hint">across all chats</div></div>
+      <div class="tile" id="kpi-jobs"><div class="lbl">Job posts captured</div><span class="num dash-skeleton" data-draw="k-jobs" data-source="summary" data-field="jobs" data-row="0"></span><div class="hint">groups, channels &amp; statuses</div></div>
+      <div class="tile" id="kpi-chats"><div class="lbl">Chats sorted</div><span class="num dash-skeleton" data-draw="k-chats" data-source="summary" data-field="chats" data-row="0"></span><div class="hint">into categories</div></div>
+      <div class="tile" id="kpi-unsaved"><div class="lbl">Unsaved numbers</div><span class="num dash-skeleton" data-draw="k-unsaved" data-source="summary" data-field="unsaved" data-row="0"></span><div class="hint">still to label</div></div>
+    </div>
+    <div class="split" id="unread-split" data-source="mix">
+      <div class="split-bar" data-draw="split-bar" role="img" aria-label="Unread messages split between group chats and direct chats"></div>
+      <div class="split-legend">
+        <span><i class="sw" data-draw="sw-group"></i>Groups <b data-draw="l-group" data-source="mix" data-field="group_unread" data-row="0">—</b></span>
+        <span><i class="sw" data-draw="sw-direct"></i>Direct chats <b data-draw="l-direct" data-source="mix" data-field="direct_unread" data-row="0">—</b></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section id="attention" class="card">
+      <h2>Needs your attention</h2>
+      <p class="sub">Replies owed, follow-ups, candidate leads and possible scams, picked out by reading each chat.</p>
+      <div class="tbl-wrap">
+        <table data-source="actions" data-row-key="chat">
+          <thead><tr><th data-field="chat">Chat</th><th data-field="category">Category</th><th data-field="action">What to do</th><th data-field="last_activity">Last activity</th></tr></thead>
+          <tbody data-draw="actions-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="live-unread" class="card">
+      <h2>Unread right now</h2>
+      <p class="sub">Live from WhatsApp each time this page opens: up to 50 chats with unread messages.</p>
+      <div class="tbl-wrap">
+        <table data-source="live_unread" data-row-key="chat_id">
+          <thead><tr><th data-field="chat">Chat</th><th data-field="unread">Unread</th><th data-field="last_activity">Last activity</th></tr></thead>
+          <tbody data-draw="live-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section id="categories" class="card">
+    <h2>Your chats at a glance</h2>
+    <p class="sub">Each box is a category, sized by how many chats it holds. Darker boxes hold more unread messages.</p>
+    <div class="chart" data-draw="cat-map" data-source="by_category"></div>
+  </section>
+
+  <section id="jobs" class="card">
+    <h2>Job board</h2>
+    <p class="sub">Job posts pulled from your job groups, job channels and contacts' status updates (statuses vanish after 24 hours, so act fast on those), duplicates merged. Check any offer before sharing documents.</p>
+    <div class="jobs-top">
+      <div class="controls">
+        <select class="dash-select job-src" aria-label="Source">
+          <option value="">All sources</option>
+          <option value="Group">Groups only</option>
+          <option value="Channel">Channels only</option>
+          <option value="Status">Status updates only</option>
+        </select>
+        <select class="dash-select" data-draw="job-region" aria-label="Region" data-source="jobs"></select>
+        <select class="dash-select" data-draw="job-loc" aria-label="Location" data-source="jobs"></select>
+        <span class="count" data-draw="job-count"></span>
+      </div>
+      <div id="pay" class="pay-mini">
+        <div class="pay-cap">Hourly pay by post</div>
+        <div class="chart mini" data-draw="pay-dots" data-source="jobs"></div>
+      </div>
+    </div>
+    <div class="tbl-wrap jobs-wrap">
+      <table class="jobs-tbl" data-source="jobs" data-row-key="role,contact,location">
+        <thead><tr><th data-field="role">Role &amp; requirements</th><th data-field="location">Location</th><th data-field="pay">Pay &amp; shift</th><th data-field="contact">Contact</th><th data-field="posted">Posted</th></tr></thead>
+        <tbody data-draw="jobs-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="directory" class="card">
+    <h2>Chat directory</h2>
+    <p class="sub">Every chat, sorted into a category. Search by name, number or message.</p>
+    <div class="controls">
+      <input class="search" type="search" placeholder="Search chats…" aria-label="Search chats">
+      <select class="dash-select" data-draw="dir-cat" aria-label="Category" data-source="chats"></select>
+      <select class="dash-select dir-type" aria-label="Chat type">
+        <option value="">All chats</option>
+        <option value="Group">Groups only</option>
+        <option value="Direct">Direct only</option>
+        <option value="Channel">Channels only</option>
+      </select>
+      <span class="count" data-draw="dir-count"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table data-source="chats" data-row-key="chat">
+        <thead><tr><th data-field="chat">Chat</th><th data-field="category">Category</th><th data-field="type">Type</th><th data-field="unread">Unread</th><th data-field="last_activity">Last activity</th><th data-field="last_message">Last message / note</th></tr></thead>
+        <tbody data-draw="dir-body"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<script>
+const cols = (ans) => {
+  let a = ans;
+  if (typeof a === 'string') a = JSON.parse(a);
+  return a;
+};
+dash.loader('chats', {
+  description: 'Reads the rows and notes saved in the file.',
+  fn: ({answer}) => {
+    const a = cols(answer);
+    return {data: a.rows, columns: ['chat','type','category','phone','unread','last_activity','last_message','note','action'], meta: a.meta};
+  }
+});
+dash.loader('jobs', {
+  description: 'Reads the rows and notes saved in the file.',
+  fn: ({answer}) => {
+    const a = cols(answer);
+    return {data: a.rows, columns: ['role','location','region','pay','pay_per_hour','shift','requirements','contact','link','group','source_type','posted'], meta: a.meta};
+  }
+});
+dash.loader('live_unread', {
+  description: 'The tool answers with a line of text before its JSON; this reads the JSON and keeps each chat’s name, unread count and time.',
+  fn: ({answer}) => {
+    let a = answer;
+    if (typeof a === 'string') {
+      const i = a.indexOf('{');
+      if (i < 0) throw new Error(a.slice(0, 200));
+      a = JSON.parse(a.slice(i));
+    }
+    if (a && a.error) throw new Error(typeof a.error === 'string' ? a.error : (a.error.message || 'Error'));
+    const rows = (a.items || []).map((c) => ({
+      chat_id: c.chat_id, chat: c.name, type: c.group ? 'Group' : 'Direct',
+      unread: Number(c.unread) || 0, last_activity: c.last_activity || null, last_message: c.last_message || null
+    }));
+    return {data: rows, columns: ['chat_id','chat','type','unread','last_activity','last_message'], truncated: !!a.has_more};
+  }
+});
+
+dash.calc('summary', {
+  title: 'Headline counts',
+  description: 'Totals across the sorted chat list and job board.',
+  inputs: ['chats', 'jobs'],
+  fn: (chats, jobs) => [{
+    chats: chats.length,
+    unread: chats.reduce((s, r) => s + (Number(r.unread) || 0), 0),
+    actions: chats.filter((r) => r.action).length,
+    jobs: jobs.length,
+    unsaved: chats.filter((r) => r.category === 'Unsaved / unknown').length
+  }]
+});
+dash.calc('by_category', {
+  title: 'Chats and unread by category',
+  description: 'Number of chats and unread messages in each category, most unread first.',
+  inputs: ['chats'],
+  fn: (chats) => {
+    const m = new Map();
+    for (const r of chats) {
+      const e = m.get(r.category) || {category: r.category, chats: 0, unread: 0};
+      e.chats += 1; e.unread += Number(r.unread) || 0; m.set(r.category, e);
+    }
+    return [...m.values()].sort((a, b) => b.unread - a.unread || b.chats - a.chats);
+  }
+});
+dash.calc('actions', {
+  title: 'Chats that need attention',
+  description: 'Chats with a suggested next step, most recent first.',
+  inputs: ['chats'],
+  fn: (chats) => chats.filter((r) => r.action)
+    .map((r) => ({chat: r.chat, category: r.category, action: r.action, last_activity: r.last_activity}))
+    .sort((a, b) => String(b.last_activity || '').localeCompare(String(a.last_activity || '')))
+});
+
+window.woFmtDate = (s) => {
+  if (!s) return '—';
+  const d = new Date(s);
+  if (isNaN(d)) return '—';
+  return d.toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined}) + ', ' + d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+};
+window.woFmt = d3.format(',');
+window.woState = {q: '', type: '', cat: '', loc: ''};
+
+const num = (name, field, src) => dash.draw(name, (el) => {
+  const d = dash.data(src || 'summary');
+  if (d.status === 'loading') { el.textContent = ''; return; }
+  el.classList.remove('dash-skeleton');
+  el.textContent = d.status === 'ok' && d.data && d.data[0] ? woFmt(d.data[0][field]) : '—';
+});
+num('k-chats', 'chats'); num('k-unread', 'unread'); num('k-actions', 'actions'); num('k-jobs', 'jobs'); num('k-unsaved', 'unsaved');
+num('t-chats', 'chats'); num('t-unread', 'unread'); num('t-actions', 'actions');
+dash.draw('t-top', (el) => {
+  const d = dash.data('by_category');
+  el.textContent = d.status === 'ok' && d.data && d.data[0] ? d.data[0].category : '—';
+});
+</script><script>
+function woRow(tbody, cells, key) {
+  const tr = document.createElement('tr');
+  if (key != null) tr.dataset.key = key;
+  for (const c of cells) {
+    const td = document.createElement('td');
+    if (c && typeof c === 'object' && c.node) { td.append(c.node); if (c.cls) td.className = c.cls; }
+    else if (c && typeof c === 'object') { td.textContent = c.text ?? '—'; if (c.cls) td.className = c.cls; }
+    else td.textContent = c ?? '—';
+    tr.append(td);
+  }
+  tbody.append(tr);
+}
+function woMsg(tbody, n, text) {
+  const tr = document.createElement('tr'); const td = document.createElement('td');
+  td.colSpan = n; td.className = 'muted'; td.textContent = text; tr.append(td); tbody.append(tr);
+}
+function woPill(t) { const s = document.createElement('span'); s.className = 'pill'; s.textContent = t; return s; }
+
+dash.draw('actions-body', (tb) => {
+  tb.replaceChildren();
+  const d = dash.data('actions');
+  if (d.status === 'loading') return woMsg(tb, 4, 'Loading…');
+  if (d.status !== 'ok') return woMsg(tb, 4, 'This list didn\u2019t load.');
+  if (!d.data.length) return woMsg(tb, 4, 'Nothing needs your attention.');
+  for (const r of d.data) {
+    const risky = /scam|phishing|verify|don't|leaving/i.test(r.action);
+    woRow(tb, [r.chat, {node: woPill(r.category)}, {text: r.action, cls: risky ? 'warn' : ''}, {text: woFmtDate(r.last_activity), cls: 'muted'}], r.chat);
+  }
+});
+
+dash.draw('live-body', (tb) => {
+  tb.replaceChildren();
+  const d = dash.data('live_unread');
+  if (d.status === 'loading') return woMsg(tb, 3, 'Loading from WhatsApp…');
+  if (d.status === 'error') return woMsg(tb, 3, 'Couldn’t read WhatsApp just now.');
+  if (d.status !== 'ok') return woMsg(tb, 3, 'Connect WhatsApp to see this.');
+  if (!d.data.length) return woMsg(tb, 3, 'No unread chats.');
+  for (const r of d.data) woRow(tb, [r.chat, {text: woFmt(r.unread), cls: 'n'}, {text: woFmtDate(r.last_activity), cls: 'muted'}], r.chat_id);
+});
+
+dash.draw('cat-chart', {
+  mount: (el) => {
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true;
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Bar chart of chats per category, with unread messages').node();
+    el.append(tip);
+    return {svg, tip};
+  },
+  update: (el, {svg, tip}) => {
+    const d = dash.data('by_category');
+    const s = d3.select(svg);
+    if (d.status !== 'ok' || !d.data) { s.selectAll('*').remove(); s.attr('height', 0); return; }
+    const data = d.data;
+    const W = el.clientWidth || 320, rowH = 28, top = 4;
+    s.attr('width', W).attr('height', data.length * rowH + top + 4);
+    // measure labels
+    const meas = s.append('text').attr('class', 'lab');
+    let labW = 0; for (const r of data) { meas.text(r.category); labW = Math.max(labW, meas.node().getComputedTextLength()); }
+    meas.text('9,999 unread'); const endW = meas.node().getComputedTextLength() + 10; meas.remove();
+    const left = Math.min(labW + 10, W * 0.45);
+    const x = d3.scaleLinear().domain([0, d3.max(data, (r) => r.chats) || 1]).range([0, Math.max(40, W - left - endW)]);
+    const g = s.selectAll('g.row').data(data, (r) => r.category).join((e) => {
+      const gg = e.append('g').attr('class', 'row');
+      gg.append('text').attr('class', 'lab').attr('text-anchor', 'end').attr('dy', '0.35em');
+      gg.append('rect').attr('rx', 3);
+      gg.append('text').attr('class', 'val').attr('dy', '0.35em');
+      return gg;
+    });
+    g.attr('transform', (r, i) => `translate(0,${top + i * rowH + rowH / 2})`);
+    g.select('text.lab').attr('x', left - 8).text((r) => r.category);
+    g.select('rect').attr('x', left).attr('y', -9).attr('height', 18).attr('width', (r) => Math.max(2, x(r.chats))).style('fill', dash.colors[0]);
+    g.select('text.val').attr('x', (r) => left + Math.max(2, x(r.chats)) + 6).text((r) => `${r.chats}` + (r.unread ? ` · ${woFmt(r.unread)} unread` : ''));
+    g.on('pointermove', (ev, r) => {
+      tip.hidden = false; tip.textContent = `${r.category}: ${r.chats} chats, ${woFmt(r.unread)} unread`;
+      const b = el.getBoundingClientRect(); let lx = ev.clientX - b.left + 12; const ly = ev.clientY - b.top - 30;
+      if (lx + tip.offsetWidth > el.clientWidth) lx = el.clientWidth - tip.offsetWidth - 4;
+      tip.style.left = Math.max(0, lx) + 'px'; tip.style.top = Math.max(0, ly) + 'px';
+    }).on('pointerleave', () => { tip.hidden = true; });
+  }
+});
+
+dash.draw('job-loc', (sel) => {
+  const d = dash.data('jobs');
+  const locs = d.status === 'ok' ? [...new Set(d.data.map((r) => r.location))].sort() : [];
+  sel.replaceChildren(new Option('All locations', ''), ...locs.map((l) => new Option(l, l)));
+  sel.value = woState.loc;
+  sel.onchange = () => { woState.loc = sel.value; dash.draw('jobs-body'); dash.draw('job-count'); };
+});
+window.woJobs = () => { const d = dash.data('jobs'); return d.status === 'ok' ? d.data.filter((r) => (!woState.loc || r.location === woState.loc) && (!woState.src || r.source_type === woState.src) && (!woState.region || r.region === woState.region)) : []; };
+for (const s of document.querySelectorAll('.wo .job-src')) s.addEventListener('change', () => { woState.src = s.value; dash.draw('jobs-body'); dash.draw('job-count'); });
+dash.draw('job-region', (sel) => {
+  const d = dash.data('jobs');
+  const regs = d.status === 'ok' ? [...new Set(d.data.map((r) => r.region).filter(Boolean))].sort() : [];
+  sel.replaceChildren(new Option('All regions', ''), ...regs.map((x) => new Option(x, x)));
+  sel.value = woState.region || '';
+  sel.onchange = () => { woState.region = sel.value; dash.draw('jobs-body'); dash.draw('job-count'); };
+});
+dash.draw('job-count', (el) => { const d = dash.data('jobs'); el.textContent = d.status === 'ok' ? `${woJobs().length} of ${d.data.length} posts` : ''; });
+dash.draw('jobs-body', (tb) => {
+  tb.replaceChildren();
+  const d = dash.data('jobs');
+  if (d.status === 'loading') return woMsg(tb, 5, 'Loading…');
+  if (d.status !== 'ok') return woMsg(tb, 5, 'The job board didn\u2019t load.');
+  const rows = woJobs().slice().sort((a, b) => String(b.posted).localeCompare(String(a.posted)));
+  const two = (main, sub, subCls) => {
+    const f = document.createDocumentFragment();
+    const m = document.createElement('span'); m.textContent = main ?? '—'; f.append(m);
+    if (sub) { const s = document.createElement('span'); s.className = 'req' + (subCls ? ' ' + subCls : ''); s.textContent = sub; f.append(s); }
+    return f;
+  };
+  for (const r of rows) {
+    const key = [r.role, r.contact, r.location].map(encodeURIComponent).join(',');
+    let contact = r.contact;
+    if (r.link && /^https?:\/\//.test(r.link)) {
+      const a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Apply link ↗';
+      contact = {node: a};
+    }
+    woRow(tb, [
+      {node: two(r.role, r.requirements, /verify/i.test(r.requirements || '') ? 'warn' : '')},
+      {node: two(r.location, (r.source_type === 'Channel' ? 'Channel: ' : r.source_type === 'Status' ? 'Status: ' : 'Group: ') + (r.group || ''))},
+      {node: two(r.pay, r.shift && r.shift !== '—' ? r.shift : '')},
+      contact,
+      {text: woFmtDate(r.posted), cls: 'muted'}
+    ], key);
+  }
+});
+
+dash.draw('dir-cat', (sel) => {
+  const d = dash.data('chats');
+  const cats = d.status === 'ok' ? [...new Set(d.data.map((r) => r.category))].sort() : [];
+  sel.replaceChildren(new Option('All categories', ''), ...cats.map((c) => new Option(c, c)));
+  sel.value = woState.cat;
+  sel.onchange = () => { woState.cat = sel.value; dash.draw('dir-body'); dash.draw('dir-count'); };
+});
+for (const inp of document.querySelectorAll('.wo .search')) inp.addEventListener('input', () => { woState.q = inp.value.trim().toLowerCase(); dash.draw('dir-body'); dash.draw('dir-count'); });
+for (const s of document.querySelectorAll('.wo .dir-type')) s.addEventListener('change', () => { woState.type = s.value; dash.draw('dir-body'); dash.draw('dir-count'); });
+window.woDir = () => {
+  const d = dash.data('chats'); if (d.status !== 'ok') return [];
+  const q = woState.q;
+  return d.data.filter((r) => (!woState.cat || r.category === woState.cat) && (!woState.type || r.type === woState.type) &&
+    (!q || [r.chat, r.phone, r.last_message, r.note].some((v) => v && String(v).toLowerCase().includes(q))));
+};
+dash.draw('dir-count', (el) => { const d = dash.data('chats'); el.textContent = d.status === 'ok' ? `${woDir().length} of ${d.data.length} chats` : ''; });
+dash.draw('dir-body', (tb) => {
+  tb.replaceChildren();
+  const d = dash.data('chats');
+  if (d.status === 'loading') return woMsg(tb, 6, 'Loading…');
+  if (d.status !== 'ok') return woMsg(tb, 6, 'The directory didn\u2019t load.');
+  const rows = woDir().slice().sort((a, b) => String(b.last_activity || '').localeCompare(String(a.last_activity || '')));
+  if (!rows.length) return woMsg(tb, 6, 'No chats match.');
+  for (const r of rows) {
+    const msg = [r.note, r.last_message].filter(Boolean).join(' — ');
+    woRow(tb, [r.chat, {node: woPill(r.category)}, r.type, {text: r.unread ? woFmt(r.unread) : '', cls: 'n'}, {text: woFmtDate(r.last_activity), cls: 'muted'}, {text: msg || '', cls: 'muted'}], encodeURIComponent(r.chat));
+  }
+});
+</script><script>
+dash.calc('mix', {
+  title: 'Groups vs direct',
+  description: 'Unread messages in group chats and in direct chats, and the top category’s share of all unread.',
+  inputs: ['chats'],
+  fn: (chats) => {
+    const total = chats.reduce((s, r) => s + (Number(r.unread) || 0), 0);
+    const byCat = new Map();
+    for (const r of chats) byCat.set(r.category, (byCat.get(r.category) || 0) + (Number(r.unread) || 0));
+    const top = Math.max(0, ...byCat.values());
+    return [{
+      group_unread: chats.filter((r) => r.type === 'Group').reduce((s, r) => s + (Number(r.unread) || 0), 0),
+      direct_unread: chats.filter((r) => r.type === 'Direct').reduce((s, r) => s + (Number(r.unread) || 0), 0),
+      top_share: total ? top / total : 0
+    }];
+  }
+});
+
+const mNum = (name, src, field, fmt) => dash.draw(name, (el) => {
+  const d = dash.data(src);
+  if (d.status === 'loading') { el.textContent = ''; return; }
+  el.classList.remove('dash-skeleton');
+  el.textContent = d.status === 'ok' && d.data && d.data[0] && d.data[0][field] != null ? fmt(d.data[0][field]) : '—';
+});
+mNum('k-direct', 'mix', 'direct_unread', woFmt);
+mNum('l-group', 'mix', 'group_unread', woFmt);
+mNum('l-direct', 'mix', 'direct_unread', woFmt);
+mNum('t-topshare', 'mix', 'top_share', d3.format('.0%'));
+mNum('t-topcat', 'by_category', 'category', String);
+dash.draw('sw-group', (el) => { el.style.background = dash.colors[0]; });
+dash.draw('sw-direct', (el) => { el.style.background = dash.colors[1] || dash.colors[0]; });
+dash.draw('split-bar', (el) => {
+  const d = dash.data('mix');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data || !d.data[0]) return;
+  const {group_unread: g, direct_unread: r} = d.data[0];
+  const t = g + r || 1;
+  const a = document.createElement('span'); a.style.width = (g / t * 100) + '%'; a.style.background = dash.colors[0];
+  const b = document.createElement('span'); b.style.width = Math.max(r ? 0.6 : 0, r / t * 100) + '%'; b.style.background = dash.colors[1] || dash.colors[0];
+  el.append(a, b);
+  el.setAttribute('aria-label', `Unread: ${woFmt(g)} in groups, ${woFmt(r)} in direct chats`);
+});
+
+dash.draw('cat-map', {
+  mount: (el) => {
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true;
+    const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Treemap of chat categories sized by number of chats, shaded by unread messages').node();
+    el.append(tip);
+    return {svg, tip};
+  },
+  update: (el, {svg, tip}) => {
+    const d = dash.data('by_category');
+    const s = d3.select(svg);
+    if (d.status !== 'ok' || !d.data) { s.selectAll('*').remove(); s.attr('height', 0); return; }
+    const W = el.clientWidth || 320, H = W < 500 ? 420 : 320;
+    s.attr('width', W).attr('height', H);
+    const root = d3.hierarchy({children: d.data}).sum((r) => r.chats).sort((a, b) => b.value - a.value);
+    d3.treemap().size([W, H]).paddingInner(3).round(true)(root);
+    const maxU = d3.max(d.data, (r) => r.unread) || 1;
+    const shade = (u) => 0.25 + 0.75 * Math.sqrt(u / maxU);
+    const g = s.selectAll('g.cell').data(root.leaves(), (n) => n.data.category).join((e) => {
+      const gg = e.append('g').attr('class', 'cell');
+      gg.append('rect').attr('rx', 4);
+      gg.append('text').attr('class', 'name').attr('x', 8).attr('y', 18);
+      gg.append('text').attr('class', 'meta').attr('x', 8).attr('y', 34);
+      return gg;
+    });
+    g.attr('transform', (n) => `translate(${n.x0},${n.y0})`);
+    g.select('rect').attr('width', (n) => n.x1 - n.x0).attr('height', (n) => n.y1 - n.y0)
+      .style('fill', dash.colors[0]).style('fill-opacity', (n) => shade(n.data.unread));
+    g.select('text.name').attr('class', (n) => 'name ' + (shade(n.data.unread) > 0.55 ? 'on-fill' : 'lab'))
+      .text((n) => n.data.category).style('display', (n) => (n.x1 - n.x0 > 70 && n.y1 - n.y0 > 24) ? null : 'none');
+    g.select('text.meta').attr('class', (n) => 'meta ' + (shade(n.data.unread) > 0.55 ? 'on-fill' : 'lab'))
+      .text((n) => `${n.data.chats} chats · ${woFmt(n.data.unread)} unread`)
+      .style('display', (n) => (n.x1 - n.x0 > 120 && n.y1 - n.y0 > 42) ? null : 'none');
+    for (const t of s.selectAll('g.cell text').nodes()) {
+      const n = d3.select(t.parentNode).datum(); const w = n.x1 - n.x0 - 12;
+      if (t.style.display !== 'none' && t.getComputedTextLength() > w) t.style.display = 'none';
+    }
+    g.on('pointermove', (ev, n) => {
+      tip.hidden = false; tip.textContent = `${n.data.category}: ${n.data.chats} chats, ${woFmt(n.data.unread)} unread`;
+      const b = el.getBoundingClientRect(); let lx = ev.clientX - b.left + 12; const ly = ev.clientY - b.top - 34;
+      if (lx + tip.offsetWidth > el.clientWidth) lx = el.clientWidth - tip.offsetWidth - 4;
+      tip.style.left = Math.max(0, lx) + 'px'; tip.style.top = Math.max(0, ly) + 'px';
+    }).on('pointerleave', () => { tip.hidden = true; });
+  }
+});
+
+dash.draw('pay-dots', {
+  mount: (el) => {
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true;
+    const svg = d3.select(el).append('svg').attr('role', 'img').node();
+    el.append(tip);
+    return {svg, tip};
+  },
+  update: (el, {svg, tip}) => {
+    const d = dash.data('jobs');
+    const s = d3.select(svg);
+    if (d.status !== 'ok') { s.selectAll('*').remove(); s.attr('height', 0); return; }
+    const rows = d.data.filter((r) => Number(r.pay_per_hour) > 0);
+    const locs = [...new Set(rows.map((r) => r.location))].sort();
+    const W = el.clientWidth || 300, rowH = 20, top = 4, bottom = 22;
+    const H = locs.length * rowH + top + bottom;
+    s.attr('width', W).attr('height', H).attr('aria-label', 'Hourly pay of job posts by location: ' + rows.map((r) => `${r.role}, ${r.location}, $${r.pay_per_hour}`).join('; '));
+    s.selectAll('*').remove();
+    const meas = s.append('text').attr('class', 'lab');
+    let labW = 0; for (const l of locs) { meas.text(l); labW = Math.max(labW, meas.node().getComputedTextLength()); }
+    meas.remove();
+    const left = labW + 14, right = 18;
+    const ext = d3.extent(rows, (r) => +r.pay_per_hour);
+    const x = d3.scaleLinear().domain([Math.floor(ext[0] - 0.5), Math.ceil(ext[1] + 0.5)]).range([left, W - right]);
+    const y = d3.scalePoint().domain(locs).range([top + rowH / 2, top + rowH * locs.length - rowH / 2]);
+    const ax = s.append('g').attr('transform', `translate(0,${H - bottom})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - left) / 55))).tickFormat((v) => `$${v}`));
+    ax.select('.domain').style('stroke', 'var(--cds-chart-axis)'); ax.selectAll('line').style('stroke', 'var(--cds-chart-axis)');
+    s.append('g').selectAll('line').data(locs).join('line').attr('x1', left).attr('x2', W - right).attr('y1', (l) => y(l)).attr('y2', (l) => y(l)).style('stroke', 'var(--cds-chart-grid)');
+    s.append('g').selectAll('text').data(locs).join('text').attr('class', 'lab').attr('x', left - 10).attr('y', (l) => y(l)).attr('dy', '0.35em').attr('text-anchor', 'end').text((l) => l);
+    const cnt = new Map();
+    s.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(+r.pay_per_hour))
+      .attr('cy', (r) => { const k = r.location + '|' + r.pay_per_hour; const i = cnt.get(k) || 0; cnt.set(k, i + 1); return y(r.location) + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 3; })
+      .attr('r', 3.5).style('fill', dash.colors[0]).style('fill-opacity', 0.8)
+      .on('pointermove', (ev, r) => {
+        tip.hidden = false; tip.textContent = `${r.role} · ${r.location} · ${r.pay}`;
+        const b = el.getBoundingClientRect(); let lx = ev.clientX - b.left + 12; const ly = ev.clientY - b.top - 34;
+        if (lx + tip.offsetWidth > el.clientWidth) lx = el.clientWidth - tip.offsetWidth - 4;
+        tip.style.left = Math.max(0, lx) + 'px'; tip.style.top = Math.max(0, ly) + 'px';
+      }).on('pointerleave', () => { tip.hidden = true; });
+  }
+});
+</script>
