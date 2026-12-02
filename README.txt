@@ -16,9 +16,9 @@ the page runs on your own computer and nothing is uploaded anywhere.
 What you need
 -------------
   1. A free Claude account (claude.ai).
-  2. A WhatsApp connector added to Claude. We use Pluggzy (pluggzy.com),
-     which links your WhatsApp to Claude. Free Claude accounts can add one
-     connector like this.
+  2. Pluggzy (pluggzy.com), which links your WhatsApp to Claude. You add it
+     to Claude as a "custom connector" (steps below). Free Claude accounts
+     can add one custom connector.
   3. A web browser (Chrome, Edge, Safari or Firefox).
 
 
@@ -43,8 +43,14 @@ Step 3 - Connect WhatsApp to Claude
   a. Make a Pluggzy account at pluggzy.com and link your WhatsApp,
      following their steps (you scan a code with your phone, like
      WhatsApp Web).
-  b. In Claude, open Settings, then Connectors, and add the Pluggzy
-     connector. Sign in when it asks.
+  b. Add Pluggzy to Claude as a custom connector:
+       1. In Claude, go to Settings, then Connectors, then
+          "Add custom connector".
+       2. Name it:  Pluggzy
+          For the remote MCP server URL, paste:  https://pluggzy.com/mcp
+       3. Click Connect. Sign in to Pluggzy, pick the WhatsApp account to
+          use, and approve the actions Claude may use.
+     When it's done, Pluggzy shows in your list of connectors.
 
 
 Fill it with your own chats (do this whenever you want fresh data)
