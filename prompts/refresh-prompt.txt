@@ -1,7 +1,8 @@
 Copy everything below this line and paste it into a new chat with Claude.
+(If you can, also attach the file whatsapp-organizer.html from this folder.)
 --------------------------------------------------------------------------
 
-Please update my WhatsApp Organizer data using my WhatsApp connector.
+Please fill in my WhatsApp Organizer page with my own data, using my WhatsApp connector.
 
 1. Go through my recent WhatsApp chats (about the last 2 months) and my channels.
 
@@ -17,19 +18,23 @@ Please update my WhatsApp Organizer data using my WhatsApp connector.
    Skip ads that sell delivery accounts or assignment help.
    Mark offers that sound too good to be true with "Verify before applying".
 
-5. Make two files for me to download:
+5. Take the Organizer page: use the whatsapp-organizer.html file I attached, or if I
+   didn't attach it, get it from
+   https://raw.githubusercontent.com/Rutwik-Kikani/whatsapp-organizer/free/whatsapp-organizer.html
 
-   chats.json, in this shape:
-   {"rows": [{"chat": "", "type": "Group or Direct or Channel", "category": "",
-              "phone": "", "unread": 0, "last_activity": "2026-12-01T20:00:00Z",
-              "last_message": "", "note": "", "action": ""}],
-    "meta": [{"label": "Snapshot", "value": "today's date and time"}]}
+6. In that page, find this line:
+      <script id="my-data" type="application/json">null</script>
+   Replace the word null with my data, in this shape:
+      {"chats": [{"chat": "", "type": "Group or Direct or Channel", "category": "",
+                  "phone": "", "unread": 0, "last_activity": "2026-12-01T20:00:00Z",
+                  "last_message": "", "note": "", "action": ""}],
+       "jobs":  [{"role": "", "location": "", "pay": "", "shift": "",
+                  "requirements": "", "contact": "", "link": "",
+                  "group": "where you found it", "source_type": "Group or Channel",
+                  "posted": "2026-12-01T20:00:00Z"}],
+       "snapshot": "today's date and time"}
+   Inside the data, write <\/ instead of </ so the page keeps working.
+   Don't change anything else in the page.
 
-   jobs.json, in this shape:
-   {"rows": [{"role": "", "location": "", "pay": "", "shift": "",
-              "requirements": "", "contact": "", "link": "",
-              "group": "where you found it", "source_type": "Group or Channel or Status",
-              "posted": "2026-12-01T20:00:00Z"}],
-    "meta": [{"label": "Snapshot", "value": "today's date and time"}]}
-
-Then tell me in a few lines what's new.
+7. Show me the finished page as an artifact, and also give me the HTML file
+   to download. Then tell me in a few lines what's new.

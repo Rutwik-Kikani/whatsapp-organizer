@@ -50,25 +50,37 @@ Step 3 - Connect WhatsApp to Claude
 Fill it with your own chats (do this whenever you want fresh data)
 ------------------------------------------------------------------
   1. Open the file "prompts/refresh-prompt.txt" from the folder.
-  2. Copy all of it and paste it into a new chat on claude.ai.
-  3. Claude reads your chats and gives you two files:
-     chats.json and jobs.json. Download both.
-  4. Go back to the Organizer page in your browser and click
-     "Load my data". Pick BOTH files (hold Ctrl, or Cmd on a Mac,
-     to select two files).
-  5. Done. The page remembers your data in this browser until you load
-     new files or click "Show sample data".
+  2. Start a new chat on claude.ai. Copy all of the prompt and paste it in.
+     Tip: also attach "whatsapp-organizer.html" to that chat (use the
+     paperclip or + button). If you don't, Claude fetches it from GitHub.
+  3. Claude reads your chats and puts your data straight into the page.
+     You get it back two ways:
+       - as a page you can open inside Claude, and
+       - as a file to download. Save it, then double-click it to open it
+         in your browser.
+  4. Done. Nothing else to load or click.
 
-Tip: keep the two files in the same folder as the page, so they are easy
-to find next time.
+To refresh later, paste the same prompt into a new chat. You get a new
+page with fresh data each time.
+
+
+Backup option (if Claude can't give you the page)
+-------------------------------------------------
+  1. Ask Claude for two files instead: chats.json and jobs.json, with the
+     same fields as the files in the "sample-data" folder.
+  2. Open whatsapp-organizer.html, click "Load my data" and pick BOTH files
+     (hold Ctrl, or Cmd on a Mac, to select two files).
+  3. The page remembers them in this browser until you load new ones or
+     click "Show sample data".
 
 
 Good to know
 ------------
   - The page does not update by itself. Repeat "Fill it with your own chats"
     whenever you want new data.
-  - Your two files hold your chat names, phone numbers and message snippets.
-    Don't share them, and don't upload them to GitHub.
+  - Your filled-in page (and the backup files) hold your chat names,
+    phone numbers and message snippets. Don't share them, and don't upload
+    them to GitHub.
   - Claude can't read WhatsApp status updates in the free version. The paid
     version (the "standard" branch of this project) can.
   - Always check a job offer before sending anyone your documents or money.
