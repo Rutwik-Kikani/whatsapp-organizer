@@ -18,6 +18,17 @@ This branch also includes everything from the free version
 (the page you can open in your browser), in case you need it.
 
 
+What it looks like
+------------------
+Pictures are in the "screenshots" folder (made-up sample data, not real chats):
+  - dashboard-overview.png    : the top of the dashboard - numbers, chats that
+                                need you, and your live unread chats
+  - dashboard-categories.png  : your chats grouped by category
+  - dashboard-job-board.png   : the job board with filters and a pay chart
+  - dashboard-directory.png   : the searchable list of every chat
+  - organizer-page.png        : the simple browser page (free version)
+
+
 What you need
 -------------
   1. A paid Claude plan: Pro, Max or Ultra.
