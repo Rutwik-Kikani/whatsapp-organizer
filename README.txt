@@ -32,8 +32,8 @@ Pictures are in the "screenshots" folder (made-up sample data, not real chats):
 What you need
 -------------
   1. A paid Claude plan: Pro, Max or Ultra.
-  2. A WhatsApp connector added to Claude. We use Pluggzy (pluggzy.com),
-     which links your WhatsApp to Claude.
+  2. Pluggzy (pluggzy.com), which links your WhatsApp to Claude. You add it
+     to Claude as a "custom connector" (steps below).
   3. Only for reading status updates: the Claude desktop app on your
      Windows or Mac computer, and WhatsApp Desktop installed and signed in.
 
@@ -49,8 +49,14 @@ Step 2 - Connect WhatsApp to Claude
   a. Make a Pluggzy account at pluggzy.com and link your WhatsApp,
      following their steps (you scan a code with your phone, like
      WhatsApp Web).
-  b. In Claude, open Settings, then Connectors, and add the Pluggzy
-     connector. Sign in when it asks.
+  b. Add Pluggzy to Claude as a custom connector:
+       1. In Claude, go to Settings, then Connectors, then
+          "Add custom connector".
+       2. Name it:  Pluggzy
+          For the remote MCP server URL, paste:  https://pluggzy.com/mcp
+       3. Click Connect. Sign in to Pluggzy, pick the WhatsApp account to
+          use, and approve the actions Claude may use.
+     When it's done, Pluggzy shows in your list of connectors.
 
 
 PART 2 - Extra set up for paid plans
@@ -112,8 +118,9 @@ Good to know
 
 If something goes wrong
 -----------------------
-  - "Connect WhatsApp" shows on the dashboard: add or reconnect the
-    Pluggzy connector in Claude's Settings, then Connectors.
+  - "Connect WhatsApp" shows on the dashboard: in Claude's Settings, then
+    Connectors, check that Pluggzy is there and connected. If not, add it
+    again with the URL https://pluggzy.com/mcp (see Step 2).
   - The command doesn't work: check the skill is uploaded and switched on
     (Settings, then Capabilities).
   - Claude can't use your computer: make sure you're in the Claude desktop
