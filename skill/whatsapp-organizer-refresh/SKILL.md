@@ -39,7 +39,9 @@ Before writing to the dashboard, read the Data type's instructions with `describ
    - Stock-tip groups, phishing-style alerts and "missions" messages go under Alerts & Promos, with a note saying they are possible scams.
    - Mark channels with type "Channel".
 4. For each chat that needs the user, add a short `action`: a reply owed, a follow-up, a candidate or job lead, or a likely scam.
-5. Read the recent messages (`get_messages`, 30-100) of the user's job groups and job channels, and pull out every job post.
+5. Read the recent messages (`get_messages`) of the user's job sources, and pull out every job post.
+   - Job groups and job channels: read 30-100 messages.
+   - Ride groups that also carry job posts: cap at 50-60 messages. Most of their messages are ride requests, so reading more finds few extra jobs.
    - Job sources are chats whose name or messages are mostly job posts. On a refresh, reuse the sources the job board already lists.
    - Merge duplicates (same role, location and contact).
    - Skip delivery-account resellers, assignment-help ads and sellers of documents.
