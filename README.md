@@ -1,6 +1,6 @@
 # WhatsApp Organizer (standard version, for paid Claude plans)
 
-A dashboard inside Claude that sorts out your WhatsApp: who needs a reply, which chats are rides, jobs, family or friends, a live list of unread chats, and a job board built from your groups, channels and contacts' status updates. Refresh it any time by typing `/whatsapp-organizer-refresh` to Claude.
+A dashboard inside Claude that sorts out your WhatsApp: who needs a reply, which chats are rides, jobs, family or friends, a live list of unread chats, and a job board built from your groups, channels and contacts' status updates. Refresh it any time by typing `/whatsapp-organizer-refresh-light` to Claude (quick, low usage), or `/whatsapp-organizer-refresh` for a full rebuild.
 
 *All pictures show made-up sample data, not real chats.*
 

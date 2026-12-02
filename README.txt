@@ -12,7 +12,8 @@ A dashboard inside Claude that sorts out your WhatsApp for you:
   - a search box to find any chat quickly
 
 You keep it up to date by typing one command to Claude:
-  /whatsapp-organizer-refresh
+  /whatsapp-organizer-refresh-light   (everyday, uses little of your plan)
+  /whatsapp-organizer-refresh         (full rebuild, now and then)
 
 This branch also includes everything from the free version
 (the page you can open in your browser), in case you need it.
@@ -61,12 +62,17 @@ Step 2 - Connect WhatsApp to Claude
 
 PART 2 - Extra set up for paid plans
 ------------------------------------
-Step 3 - Add the refresh skill to Claude
-  a. In the folder you downloaded, find "whatsapp-organizer-refresh.zip".
-     Don't unzip it.
-  b. In Claude, open Settings, then Capabilities (or Skills).
-  c. Click "Upload skill" and pick "whatsapp-organizer-refresh.zip".
-  d. Make sure the skill is switched on.
+Step 3 - Add the two refresh skills to Claude
+  In the folder you downloaded there are two skill files. Don't unzip them.
+    - whatsapp-organizer-refresh.zip        : builds the dashboard the first
+                                              time, and does full rebuilds
+    - whatsapp-organizer-refresh-light.zip  : quick everyday refresh that only
+                                              looks at what's new, so it uses
+                                              much less of your Claude plan
+  a. In Claude, open Settings, then Capabilities (or Skills).
+  b. Click "Upload skill" and pick "whatsapp-organizer-refresh.zip".
+  c. Do the same again for "whatsapp-organizer-refresh-light.zip".
+  d. Make sure both skills are switched on.
 
 Step 4 - Create your dashboard
   a. Start a new chat in Claude.
@@ -97,8 +103,13 @@ Everyday use
 ------------
   - Open the dashboard any time: Claude, then Artifacts, then
     "WhatsApp Organizer". The "Unread right now" list is always live.
-  - To refresh everything else, type  /whatsapp-organizer-refresh  in any
-    Claude chat.
+  - To refresh everything else, type  /whatsapp-organizer-refresh-light
+    in any Claude chat. It only looks at what's new since last time, so
+    it's quick and uses little of your plan.
+  - Now and then (say once a week), or if the board looks off, type
+    /whatsapp-organizer-refresh  for a full rebuild.
+  - Saying "No" to status updates also saves usage. Say "Yes" only when you
+    want that day's status jobs.
   - If Claude says the changes are in a draft, press "Publish" at the top
     of the dashboard.
 
@@ -121,7 +132,9 @@ If something goes wrong
   - "Connect WhatsApp" shows on the dashboard: in Claude's Settings, then
     Connectors, check that Pluggzy is there and connected. If not, add it
     again with the URL https://pluggzy.com/mcp (see Step 2).
-  - The command doesn't work: check the skill is uploaded and switched on
+  - A command doesn't work: check both skills are uploaded and switched on
     (Settings, then Capabilities).
+  - The light refresh says there's no dashboard: run
+    /whatsapp-organizer-refresh once first to create it.
   - Claude can't use your computer: make sure you're in the Claude desktop
     app and that "Computer use" is on in its Settings.
