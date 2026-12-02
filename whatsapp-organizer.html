@@ -56,7 +56,7 @@
     </div>
   </header>
 
-  <div class="banner" id="help">Ask Claude to make your <b>chats.json</b> and <b>jobs.json</b> files (see README.txt), then press <b>Load my data</b> and pick both files.</div>
+  <div class="banner" id="help">This page shows <b>sample data</b>. To see your own chats, ask Claude to fill in this page for you: copy the message in <b>prompts/refresh-prompt.txt</b> into Claude (see README.txt).</div>
 
   <section class="card">
     <div class="tiles">
@@ -114,8 +114,16 @@
   </section>
 </div>
 
+<!--
+  YOUR DATA GOES HERE.
+  Claude: replace the word null below with {"chats": [...], "jobs": [...], "snapshot": "..."}
+  (the same fields as sample-data/chats.json and sample-data/jobs.json).
+  Inside the data, write <\/ instead of </ so the page keeps working.
+-->
+<script id="my-data" type="application/json">null</script>
+
 <script>
-// ---- Sample data (replaced when you load your own files) ----
+// ---- Sample data (shown when the page has no data of its own) ----
 const SAMPLE_CHATS = [
   {chat:"City Rides Group",type:"Group",category:"Rides & Transport",unread:412,last_activity:"2026-12-01T21:40:00Z",last_message:"Need a local ride at 6 pm"},
   {chat:"Local Jobs & Rooms",type:"Group",category:"Jobs & Recruiting",unread:96,last_activity:"2026-12-01T20:55:00Z",last_message:"Hiring general labour, $18/hr"},
@@ -136,10 +144,22 @@ const SAMPLE_JOBS = [
 
 // ---- State ----
 let chats = SAMPLE_CHATS, jobs = SAMPLE_JOBS, snapshot = "Showing sample data.";
+let embedded = null;
 try {
-  const saved = JSON.parse(localStorage.getItem('wo-data') || 'null');
-  if (saved && Array.isArray(saved.chats)) { chats = saved.chats; jobs = saved.jobs || []; snapshot = saved.snapshot || 'Showing your data.'; }
-} catch (e) {}
+  embedded = JSON.parse(document.getElementById('my-data').textContent || 'null');
+} catch (e) { embedded = null; }
+const rowsOf = (data) => Array.isArray(data) ? data : (data && Array.isArray(data.rows) ? data.rows : null);
+if (embedded && rowsOf(embedded.chats)) {
+  // 1st choice: data Claude put into this page
+  chats = rowsOf(embedded.chats); jobs = rowsOf(embedded.jobs) || [];
+  snapshot = 'Your data' + (embedded.snapshot ? ' (' + embedded.snapshot + ')' : '') + '.';
+} else {
+  // 2nd choice: files you loaded earlier with "Load my data"
+  try {
+    const saved = JSON.parse(localStorage.getItem('wo-data') || 'null');
+    if (saved && Array.isArray(saved.chats)) { chats = saved.chats; jobs = saved.jobs || []; snapshot = saved.snapshot || 'Showing your data.'; }
+  } catch (e) {}
+}
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => Number(n || 0).toLocaleString();
@@ -212,8 +232,7 @@ function render() {
     dt.append(tr); }
 }
 
-// ---- Loading your own files ----
-const rowsOf = (data) => Array.isArray(data) ? data : (data && Array.isArray(data.rows) ? data.rows : null);
+// ---- Backup option: loading your own files ----
 $('files').addEventListener('change', async (ev) => {
   let newChats = null, newJobs = null, snap = null;
   for (const f of ev.target.files) {
