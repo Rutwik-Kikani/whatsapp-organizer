@@ -22,6 +22,12 @@ What you need
   3. A web browser (Chrome, Edge, Safari or Firefox).
 
 
+What it looks like
+------------------
+See the picture: screenshots/organizer-page.png
+(The picture shows made-up sample data, not real chats.)
+
+
 Set up (about 10 minutes, one time)
 -----------------------------------
 Step 1 - Download this project
